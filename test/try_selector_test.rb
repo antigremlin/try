@@ -10,7 +10,7 @@ require_relative "../lib/fuzzy"
 # Load TrySelector class without executing the __FILE__ == $0 block
 # We eval the class definition portion only
 unless defined?(TrySelector)
-  source = File.read(File.expand_path("../try.rb", __dir__))
+  source = File.read(File.expand_path("../try.rb", __dir__), encoding: 'utf-8')
   # Extract everything up to the "if __FILE__ == $0" guard
   class_source = source.split(/^if __FILE__ == \$0$/)[0]
   eval(class_source, TOPLEVEL_BINDING, File.expand_path("../try.rb", __dir__), 1)
