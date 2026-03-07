@@ -1524,8 +1524,14 @@ if __FILE__ == $0
 
   case command
   when nil
-    print_global_help
-    exit 2
+    script = cmd_cd!([], tries_path, and_type, and_exit, and_keys, and_confirm)
+    if script
+      emit_script(script)
+      exit 0
+    else
+      puts "Cancelled."
+      exit 1
+    end
   when 'clone'
     emit_script(cmd_clone!(ARGV, tries_path))
     exit 0
