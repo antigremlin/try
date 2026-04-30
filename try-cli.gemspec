@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description   = "A CLI tool for managing experimental projects. Creates dated directories for your tries, with fuzzy search and easy navigation."
   spec.homepage      = "https://pages.tobi.lutke.com/try/"
   spec.license       = "MIT"
-  spec.required_ruby_version = ">= 3.0.0"
+  spec.required_ruby_version = ">= 2.6.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/tobi/try"

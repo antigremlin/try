@@ -136,7 +136,7 @@ class TrySelector
   end
 
   # Result wrapper to avoid Hash#merge allocation per entry
-  TryEntry = Data.define(:data, :score, :highlight_positions) do
+  TryEntry = Struct.new(:data, :score, :highlight_positions) do
     def [](key)
       case key
       when :score then score
