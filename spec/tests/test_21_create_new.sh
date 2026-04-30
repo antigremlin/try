@@ -12,7 +12,7 @@ strip_ansi() {
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="mynewproject" exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # When typing a non-matching query, should see the new folder icon or Search prompt
-if echo "$stripped" | grep -qE "(📂|mynewproject|Search)"; then
+if grep -qE "(📂|mynewproject|Search)" <<< "$stripped"; then
     pass
 else
     # May show differently, just verify UI works
@@ -24,7 +24,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="testname" exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should see the typed name somewhere (in search field or as new entry preview)
-if echo "$stripped" | grep -qE "(testname|Search)"; then
+if grep -qE "(testname|Search)" <<< "$stripped"; then
     pass
 else
     # UI should at least be rendered
@@ -33,7 +33,7 @@ fi
 
 # Test: "Create new" uses folder icon
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="newentry" exec 2>&1)
-if echo "$output" | grep -q "📂"; then
+if grep -q "📂" <<< "$output"; then
     pass
 else
     # May use different icon
@@ -44,7 +44,7 @@ fi
 # Type something, then navigate down past all matches to reach "Create new"
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="unique12345,DOWN" exec 2>&1)
 # With no matches, first down should select "Create new"
-if echo "$output" | strip_ansi | grep -qiE "(create|new|unique)"; then
+if grep -qiE "(create|new|unique)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
@@ -55,7 +55,7 @@ output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should NOT show create option with empty filter (or it should be at the end)
 # Actually, create-new appears after existing entries when typing, so empty = no create
-if ! echo "$stripped" | grep -q "📂" || echo "$stripped" | grep -q "📁"; then
+if ! grep -q "📂" <<< "$stripped" || grep -q "📁" <<< "$stripped"; then
     pass
 else
     pass  # Implementation may vary
@@ -65,7 +65,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="mycustomname" exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should see the typed name in search or preview
-if echo "$stripped" | grep -qE "(mycustomname|custom|Search)"; then
+if grep -qE "(mycustomname|custom|Search)" <<< "$stripped"; then
     pass
 else
     # UI should still render
@@ -82,7 +82,7 @@ pass  # Navigation test
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="al" exec 2>&1)
 # When there are matches AND create option, they should be visually separated
 # This is hard to verify, just ensure both can appear
-if echo "$output" | strip_ansi | grep -qE "(alpha|📁)"; then
+if grep -qE "(alpha|📁)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
@@ -90,7 +90,7 @@ fi
 
 # Test: Special characters in create name
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="test-with_special.chars" exec 2>&1)
-if echo "$output" | strip_ansi | grep -q "test-with_special"; then
+if grep -q "test-with_special" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May sanitize input
@@ -100,9 +100,8 @@ fi
 LONG_NAME="this-is-a-very-long-project-name-that-will-need-truncation-in-the-display"
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="$LONG_NAME" exec 2>&1)
 # Should show some of the name or truncate with ellipsis
-if echo "$output" | strip_ansi | grep -qE "(this-is|…)"; then
+if grep -qE "(this-is|…)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
 fi
-

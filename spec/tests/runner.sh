@@ -69,7 +69,7 @@ try_run() {
     exit_code=$?
     echo "$output"
     # Capture any memory error output (works with valgrind, sanitizers, etc.)
-    if echo "$output" | grep -qE "(definitely lost|indirectly lost|Invalid read|Invalid write|uninitialised|AddressSanitizer|LeakSanitizer)"; then
+    if grep -qE "(definitely lost|indirectly lost|Invalid read|Invalid write|uninitialised|AddressSanitizer|LeakSanitizer)" <<< "$output"; then
         echo "$output" >> "$ERROR_FILE"
     fi
     return $exit_code

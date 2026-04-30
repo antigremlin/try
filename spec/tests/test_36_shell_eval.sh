@@ -15,7 +15,7 @@ bash_out=$(bash -c "
   eval \"\$('$TRY_BIN_PATH' init --path '$EVAL_DIR')\"
   type try
 " 2>&1)
-if echo "$bash_out" | grep -q "try.*function"; then
+if grep -q "try.*function" <<< "$bash_out"; then
     pass
 else
     fail "bash should define try function from init" "try is a function" "$bash_out" "init_spec.md"
@@ -26,7 +26,7 @@ bash_out=$(bash -c "
   script=\$('$TRY_BIN_PATH' exec --path '$EVAL_DIR' --and-keys 'ENTER' 2>/dev/null)
   echo \"\$script\"
 " 2>&1)
-if echo "$bash_out" | grep -q "2025-01-01-hello"; then
+if grep -q "2025-01-01-hello" <<< "$bash_out"; then
     pass
 else
     fail "bash try exec should produce script with directory" "2025-01-01-hello" "$bash_out" "init_spec.md"
@@ -40,7 +40,7 @@ if command -v zsh >/dev/null 2>&1; then
       eval \"\$('$TRY_BIN_PATH' init --path '$EVAL_DIR')\"
       whence -w try
     " 2>&1)
-    if echo "$zsh_out" | grep -q "try.*function"; then
+    if grep -q "try.*function" <<< "$zsh_out"; then
         pass
     else
         fail "zsh should define try function from init" "try: function" "$zsh_out" "init_spec.md"
@@ -51,7 +51,7 @@ if command -v zsh >/dev/null 2>&1; then
       script=\$('$TRY_BIN_PATH' exec --path '$EVAL_DIR' --and-keys 'ENTER' 2>/dev/null)
       echo \"\$script\"
     " 2>&1)
-    if echo "$zsh_out" | grep -q "2025-01-01-hello"; then
+    if grep -q "2025-01-01-hello" <<< "$zsh_out"; then
         pass
     else
         fail "zsh try exec should produce script with directory" "2025-01-01-hello" "$zsh_out" "init_spec.md"
@@ -66,7 +66,7 @@ fi
 if command -v nix-shell >/dev/null 2>&1; then
     # Test: fish can eval the init output and defines try function
     fish_out=$(nix-shell -p fish --run "SHELL=fish fish -c 'eval ($TRY_BIN_PATH init --path $EVAL_DIR | string collect); type try'" 2>&1)
-    if echo "$fish_out" | grep -qi "try is a function\|function try"; then
+    if grep -qi "try is a function\|function try" <<< "$fish_out"; then
         pass
     else
         fail "fish should define try function from init" "try is a function" "$fish_out" "init_spec.md"
@@ -74,7 +74,7 @@ if command -v nix-shell >/dev/null 2>&1; then
 
     # Test: fish can capture a try exec script (select first item)
     fish_out=$(nix-shell -p fish --run "SHELL=fish fish -c 'set out ($TRY_BIN_PATH exec --path $EVAL_DIR --and-keys ENTER 2>/dev/null | string collect); echo \$out'" 2>&1)
-    if echo "$fish_out" | grep -q "2025-01-01-hello"; then
+    if grep -q "2025-01-01-hello" <<< "$fish_out"; then
         pass
     else
         fail "fish try exec should produce script with directory" "2025-01-01-hello" "$fish_out" "init_spec.md"
@@ -90,7 +90,7 @@ if command -v nix-shell >/dev/null 2>&1; then
     fi
 
     # Test: fish init does NOT contain bash-isms like $() or $?
-    if echo "$fish_syntax" | grep -qE '\$\(|\$\?'; then
+    if grep -qE '\$\(|\$\?' <<< "$fish_syntax"; then
         fail "fish init should not contain bash-isms (\$() or \$?)" "no \$() or \$?" "$fish_syntax" "init_spec.md"
     else
         pass

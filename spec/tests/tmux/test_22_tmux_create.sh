@@ -18,7 +18,7 @@ tui_send C-t
 tui_wait 1.0  # Wait for TUI to exit
 tui_capture
 # The mkdir command should appear in the output
-if echo "$TUI_LAST_OUTPUT" | grep -q "mkdir"; then
+if grep -q "mkdir" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Ctrl-T should generate mkdir command" "mkdir" "$TUI_LAST_OUTPUT"
@@ -32,7 +32,7 @@ tui_send C-t
 tui_wait 0.3
 tui_capture
 TODAY=$(date +%Y-%m-%d)
-if echo "$TUI_LAST_OUTPUT" | grep -q "$TODAY"; then
+if grep -q "$TODAY" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Ctrl-T should include today's date" "$TODAY" "$TUI_LAST_OUTPUT"
@@ -45,7 +45,7 @@ tui_type "mydir"
 tui_send C-t
 tui_wait 0.3
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "mkdir -p"; then
+if grep -q "mkdir -p" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Ctrl-T should generate mkdir -p" "mkdir -p" "$TUI_LAST_OUTPUT"
@@ -58,7 +58,7 @@ tui_type "testdir"
 tui_send C-t
 tui_wait 0.3
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "cd '"; then
+if grep -q "cd '" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Ctrl-T should generate cd command" "cd" "$TUI_LAST_OUTPUT"
@@ -77,7 +77,7 @@ tui_wait 0.1
 tui_send Enter
 tui_wait 0.3
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "mkdir"; then
+if grep -q "mkdir" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     # Might have selected an entry instead

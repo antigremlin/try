@@ -12,7 +12,7 @@ strip_ansi() {
 # Short directory names should have both timestamp and score visible
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Check for "just now" or "ago" followed by comma and score
-if echo "$output" | strip_ansi | grep -qE "(just now|[0-9]+[mhdw] ago), [0-9]+\.[0-9]"; then
+if grep -qE "(just now|[0-9]+[mhdw] ago), [0-9]+\.[0-9]" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "short names should show full metadata" "timestamp, score (e.g., 'just now, 3.0')" "$output" "tui_spec.md#metadata-positioning"
@@ -23,7 +23,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Find a line with alpha (short name) and check that metadata is present
 # With rwrite, metadata is written first at right edge, then main content overwrites from left
-if echo "$output" | strip_ansi | grep "alpha" | grep -qE "[0-9]+\.[0-9]"; then
+if grep -qE "[0-9]+\.[0-9]" <<< "$(printf '%s\n' "$output" | strip_ansi | grep "alpha")"; then
     pass
 else
     fail "metadata should appear on same line as short names" "score on line with alpha" "$output" "tui_spec.md#line-layout-examples"
@@ -35,7 +35,7 @@ mkdir -p "$VERY_LONG_DIR"
 touch "$VERY_LONG_DIR"
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should see ellipsis character when name is truncated
-if echo "$output" | grep -q "…"; then
+if grep -q "…" <<< "$output"; then
     pass
 else
     fail "very long names should be truncated with ellipsis" "ellipsis character (…)" "$output" "tui_spec.md#truncation-algorithm"
@@ -51,7 +51,7 @@ output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Line with long dir should either show partial metadata or ellipsis, not both full metadata and truncation
 stripped=$(echo "$output" | strip_ansi)
 # Check we have reasonable output (either shows the long name or truncates it)
-if echo "$stripped" | grep -qE "(moderately-long|…)"; then
+if grep -qE "(moderately-long|…)" <<< "$stripped"; then
     pass
 else
     fail "long names should be handled" "partial name or ellipsis" "$output" "tui_spec.md#truncation-algorithm"
@@ -66,10 +66,10 @@ touch "$PARTIAL_META_DIR"
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Find the line and check that whatever metadata is shown is followed by line ending (not more spaces)
 # The metadata fragment should end the visible content
-line=$(echo "$output" | strip_ansi | grep "long-directory-name" | head -1)
+line=$(printf '%s\n' "$output" | strip_ansi | grep -m 1 "long-directory-name")
 if [ -n "$line" ]; then
     # Line should end with a digit (score decimal) followed by whitespace/end
-    if echo "$line" | grep -qE "[0-9]$" || echo "$line" | grep -qE "[0-9][[:space:]]*$"; then
+    if grep -qE "[0-9]$" <<< "$line" || grep -qE "[0-9][[:space:]]*$" <<< "$line"; then
         pass
     else
         # Could also just end with the name if metadata completely hidden
@@ -84,11 +84,11 @@ rm -rf "$PARTIAL_META_DIR"
 # The selected item should still have proper alignment
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Check that arrow indicator exists and line still has metadata
-if echo "$output" | strip_ansi | grep -qE "^→.*[0-9]\.[0-9]"; then
+if grep -qE "^→.*[0-9]\.[0-9]" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     # Arrow might be with different formatting, just check metadata is present on some line
-    if echo "$output" | strip_ansi | grep -qE "[0-9]+\.[0-9]"; then
+    if grep -qE "[0-9]+\.[0-9]" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
         pass
     else
         fail "selected item should have metadata" "score on selected line" "$output" "tui_spec.md#line-layout-examples"
@@ -113,9 +113,9 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alph,ENTER" --no-expand-tokens exec 2>&1)
 # With fuzzy match "alph", should see {b} tokens in output
 # Check that any {b} has a matching {/b} (or the line doesn't have {b} at all)
-if echo "$output" | grep -q "{b}"; then
+if grep -q "{b}" <<< "$output"; then
     # If there's a {b}, there should also be {/b}
-    if echo "$output" | grep -q "{/b}"; then
+    if grep -q "{/b}" <<< "$output"; then
         pass
     else
         fail "fuzzy highlight tokens should be paired" "{b} should have matching {/b}" "$output" "tui_spec.md#truncation-algorithm"
@@ -139,7 +139,7 @@ fi
 # Test: Very wide terminal (400 chars) doesn't cause buffer overflow
 # This tests that the implementation handles extremely wide terminals safely
 output=$(TRY_WIDTH=400 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | strip_ansi | grep -qE "(alpha|beta|gamma)"; then
+if grep -qE "(alpha|beta|gamma)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "wide terminal should display correctly" "directory names visible" "$output" "tui_spec.md#line-layout"

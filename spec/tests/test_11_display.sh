@@ -6,7 +6,7 @@ section "display"
 # Test: Scores are shown (with --and-exit we can see rendered output)
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Scores should be displayed with a decimal (e.g., "1.5" or "0.8")
-if echo "$output" | grep -qE "[0-9]+\.[0-9]"; then
+if grep -qE "[0-9]+\.[0-9]" <<< "$output"; then
     pass
 else
     fail "scores should be displayed with decimal" "number with decimal (e.g., 1.5)" "$output" "tui_spec.md#metadata-display"
@@ -15,7 +15,7 @@ fi
 # Test: Relative timestamps are shown
 # Check for time indicators like "just now", "ago", or time units
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -qiE "(just now|ago|[0-9]+[dhms])"; then
+if grep -qiE "(just now|ago|[0-9]+[dhms])" <<< "$output"; then
     pass
 else
     fail "relative timestamps should be shown" "time indicator (e.g., 'ago', '5d')" "$output" "tui_spec.md#metadata-display"
@@ -25,7 +25,7 @@ fi
 # Our test has "2025-11-25-project-with-long-name"
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should either show full name or truncated with ellipsis
-if echo "$output" | grep -q "project-with-long-name" || echo "$output" | grep -q "…"; then
+if grep -q "project-with-long-name" <<< "$output" || grep -q "…" <<< "$output"; then
     pass
 else
     fail "long names should be handled" "full name or ellipsis truncation" "$output" "tui_spec.md#metadata-display"
@@ -35,12 +35,12 @@ fi
 # There should be some indicator for the selected item (e.g., >, *, highlight)
 output=$(try_run --path="$TEST_TRIES" --and-exit --no-expand-tokens exec 2>&1)
 # Check for common selection indicators or section markers
-if echo "$output" | grep -qE "(>|{section}|\*|→)"; then
+if grep -qE "(>|{section}|\*|→)" <<< "$output"; then
     pass
 else
     # This test might be too implementation-specific, so we'll be lenient
     # If there's any directory shown, that's acceptable
-    if echo "$output" | grep -q "$TEST_TRIES"; then
+    if grep -q "$TEST_TRIES" <<< "$output"; then
         pass
     else
         fail "selection indicator should be visible" "selection marker (>, *, etc.)" "$output" "tui_spec.md#selection-rendering"
@@ -50,7 +50,7 @@ fi
 # Test: Search prompt label is visible
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # The search prompt (e.g., "Search:") should be visible
-if echo "$output" | grep -qi "search"; then
+if grep -qi "search" <<< "$output"; then
     pass
 else
     fail "search prompt should be visible" "Search label" "$output" "tui_spec.md#query-display"
@@ -91,7 +91,7 @@ output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 line=$(echo "$output" | grep "long-directory")
 if [ -n "$line" ]; then
     # Check that metadata appears somewhere on this line
-    if echo "$line" | grep -qE "[0-9]+\.[0-9]"; then
+    if grep -qE "[0-9]+\.[0-9]" <<< "$line"; then
         pass
     else
         fail "long names should show metadata" "metadata on same line" "$output" "tui_spec.md#metadata-display"

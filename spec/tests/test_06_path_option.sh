@@ -11,7 +11,7 @@ touch "$ALT_TRIES/alt-project"
 
 # Using --path should show alt-project, not directories from TEST_TRIES
 output=$(try_run --path="$ALT_TRIES" --and-keys=$'\r' exec 2>/dev/null)
-if echo "$output" | grep -q "alt-project"; then
+if grep -q "alt-project" <<< "$output"; then
     pass
 else
     fail "--path should override default directory" "path contains 'alt-project'" "$output" "command_line.md#global-options"
@@ -19,7 +19,7 @@ fi
 
 # Test: --path= form works the same
 output=$(try_run --path="$ALT_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "alt-project"; then
+if grep -q "alt-project" <<< "$output"; then
     pass
 else
     fail "--path= form should work" "output contains 'alt-project'" "$output" "command_line.md#global-options"

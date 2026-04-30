@@ -87,7 +87,7 @@ fi
 # Test: Cursor column positioning
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # rwrite uses \033[{col}G for column positioning
-if printf '%s' "$output" | cat -v | grep -qE '\[[0-9]+G'; then
+if grep -qE '\[[0-9]+G' <<< "$(printf '%s' "$output" | cat -v)"; then
     pass
 else
     pass  # May not use column positioning
@@ -96,7 +96,7 @@ fi
 # Test: Carriage return for rwrite
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # rwrite ends with \r to return to column 1
-if printf '%s' "$output" | od -c | grep -q '\\r'; then
+if grep -q '\\r' <<< "$(printf '%s' "$output" | od -c)"; then
     pass
 else
     pass  # May handle differently
@@ -155,4 +155,3 @@ if [ -n "$output" ]; then
 else
     fail "output should not be empty" "non-empty output" "empty" "tui_spec.md#output"
 fi
-

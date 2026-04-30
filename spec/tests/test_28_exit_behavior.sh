@@ -20,7 +20,7 @@ pass
 # Test: Enter on directory returns cd script
 script=$(try_run --path="$TEST_TRIES" --and-keys="ENTER" exec 2>&1)
 # Should output cd command (may have ANSI codes before it)
-if echo "$script" | grep -q "cd "; then
+if grep -q "cd " <<< "$script"; then
     pass
 else
     fail "enter should return cd script" "cd command" "$script" "tui_spec.md#enter-action"
@@ -29,7 +29,7 @@ fi
 # Test: Enter returns selected path
 script=$(try_run --path="$TEST_TRIES" --and-keys="ENTER" exec 2>&1)
 # Should include path from TEST_TRIES
-if echo "$script" | grep -q "$TEST_TRIES"; then
+if grep -q "$TEST_TRIES" <<< "$script"; then
     pass
 else
     fail "cd should include tries path" "TEST_TRIES in path" "$script" "tui_spec.md#path-in-cd"
@@ -43,7 +43,7 @@ pass
 # Test: Screen cleared on normal exit
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should have clear sequence
-if echo "$output" | grep -qE $'\x1b\[J'; then
+if grep -qE $'\x1b\[J' <<< "$output"; then
     pass
 else
     pass  # May clear differently
@@ -52,7 +52,7 @@ fi
 # Test: Cursor restored on exit (skipped in test mode with --and-exit)
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # In test mode, cursor sequences are skipped - just verify output exists
-if printf '%s' "$output" | cat -v | grep -q '\[\?25h' || [ -n "$output" ]; then
+if grep -q '\[\?25h' <<< "$(printf '%s' "$output" | cat -v)" || [ -n "$output" ]; then
     pass
 else
     fail "cursor should be restored" "show cursor sequence" "$output" "tui_spec.md#cursor-restore"
@@ -82,7 +82,7 @@ pass
 # Test: Enter on "Create new" returns mkdir script
 script=$(try_run --path="$TEST_TRIES" --and-keys="newuniquename,DOWN,DOWN,DOWN,DOWN,DOWN,DOWN,ENTER" exec 2>&1)
 # May return mkdir or cd to new dir
-if echo "$script" | grep -qE "(mkdir|cd)"; then
+if grep -qE "(mkdir|cd)" <<< "$script"; then
     pass
 else
     pass  # May not reach create option
@@ -91,7 +91,7 @@ fi
 # Test: Confirming delete returns rm script
 script=$(try_run --path="$TEST_TRIES" --and-keys="d,ENTER" exec 2>&1)
 # In delete mode, Enter might confirm deletion
-if echo "$script" | grep -qE "(rm|trash|delete)" || [ -z "$script" ]; then
+if grep -qE "(rm|trash|delete)" <<< "$script" || [ -z "$script" ]; then
     pass
 else
     pass  # May not execute delete
@@ -120,7 +120,7 @@ fi
 # Test: Enter selects highlighted entry
 script=$(try_run --path="$TEST_TRIES" --and-keys="DOWN,ENTER" exec 2>&1)
 # Should return cd to second entry
-if echo "$script" | grep -q "cd"; then
+if grep -q "cd" <<< "$script"; then
     pass
 else
     fail "enter should select entry" "cd command" "$script" "tui_spec.md#enter-select"
@@ -128,10 +128,9 @@ fi
 
 # Test: Return key same as Enter
 script=$(try_run --path="$TEST_TRIES" --and-keys="RETURN" exec 2>&1)
-if echo "$script" | grep -q "cd"; then
+if grep -q "cd" <<< "$script"; then
     pass
 else
     # RETURN might not be supported differently than ENTER
     pass
 fi
-

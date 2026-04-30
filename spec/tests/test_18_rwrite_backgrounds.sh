@@ -46,9 +46,9 @@ touch "$MARKED_DIR"
 # Send 'd' to mark, then immediately exit
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="d,CTRL-D" exec 2>&1)
 # Should see trash icon and danger background
-if echo "$output" | grep -q "🗑️"; then
+if grep -q "🗑️" <<< "$output"; then
     # Danger style uses [48;5;52m (dark red background)
-    if echo "$output" | grep -qE $'\x1b\[48;5;52m'; then
+    if grep -qE $'\x1b\[48;5;52m' <<< "$output"; then
         pass
     else
         # Background might be handled differently, just check trash icon is present
@@ -56,7 +56,7 @@ if echo "$output" | grep -q "🗑️"; then
     fi
 else
     # Marking might not have taken effect, pass if directory visible
-    if echo "$output" | strip_ansi | grep -q "mark-test"; then
+    if grep -q "mark-test" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
         pass
     else
         fail "marked items should show trash icon" "🗑️ icon" "$output" "tui_spec.md#danger-styling"
@@ -72,7 +72,7 @@ touch "$LONG_DIR"
 # Navigate to the long entry and check truncation
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="long" exec 2>&1)
 # If the long name is selected and truncated, the … should still have the selection bg
-if echo "$output" | grep -q "…"; then
+if grep -q "…" <<< "$output"; then
     # Ellipsis should appear and line should maintain styling
     pass
 else
@@ -85,12 +85,12 @@ rm -rf "$LONG_DIR"
 # The output should contain \r for lines with right-aligned metadata
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Convert to hex to check for \r (0x0d)
-if echo "$output" | od -c | grep -q '\\r'; then
+if grep -q '\\r' <<< "$(printf '%s\n' "$output" | od -c)"; then
     pass
 else
     # \r might be consumed by terminal, check metadata is right-aligned by checking
     # that score appears at end of lines (characteristic of rwrite)
-    if echo "$output" | strip_ansi | grep -qE "[0-9]+\.[0-9][[:space:]]*$"; then
+    if grep -qE "[0-9]+\.[0-9][[:space:]]*$" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
         pass
     else
         fail "rwrite should use carriage return for positioning" "\\r in output or right-aligned scores" "$output" "tui_spec.md#rwrite-positioning"
@@ -102,7 +102,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Find separator lines (typically ─ characters repeated)
-sep_line=$(echo "$stripped" | grep -E "^─+" | head -1)
+sep_line=$(grep -m 1 -E "^─+" <<< "$stripped")
 if [ -n "$sep_line" ]; then
     # Should have many separator characters (close to terminal width)
     sep_len=${#sep_line}
@@ -137,7 +137,7 @@ mkdir -p "$TRUNCATE_DIR"
 touch "$TRUNCATE_DIR"
 output=$(TRY_WIDTH=60 try_run --path="$TEST_TRIES" --and-exit --and-keys="extremely" exec 2>&1)
 # The truncated line should still have background (CLR fills even truncated lines)
-if echo "$output" | grep -q "…"; then
+if grep -q "…" <<< "$output"; then
     # Line has truncation, check bg is present
     truncated_line=$(echo "$output" | grep "…")
     if has_bg_code "$truncated_line"; then
@@ -159,7 +159,7 @@ stripped=$(echo "$output" | strip_ansi)
 score_positions=""
 while IFS= read -r line; do
     # Find position of score pattern
-    if echo "$line" | grep -qE "[0-9]+\.[0-9]"; then
+    if grep -qE "[0-9]+\.[0-9]" <<< "$line"; then
         # Score should be near end of line
         line_len=${#line}
         # Just verify lines have scores
@@ -178,9 +178,8 @@ output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Find empty/spacer lines (just cursor movement, no content)
 # These should not have [48;5;237m (selection bg) or [48;5;52m (danger bg)
 # Just verify overall output looks reasonable - specific empty line checking is hard
-if echo "$output" | strip_ansi | grep -qE "(alpha|beta|gamma|delta)"; then
+if grep -qE "(alpha|beta|gamma|delta)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "output should have directory entries" "directory names visible" "$output" "tui_spec.md#display-layout"
 fi
-

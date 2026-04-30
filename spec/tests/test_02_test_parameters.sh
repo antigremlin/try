@@ -14,7 +14,7 @@ fi
 # Test --and-keys exists (inject keys)
 # ESC should cancel and output "Cancelled."
 output=$(try_run --path="$TEST_TRIES" --and-keys=$'\x1b' exec 2>/dev/null)
-if echo "$output" | grep -qi "cancel"; then
+if grep -qi "cancel" <<< "$output"; then
     pass
 else
     fail "--and-keys not working (ESC should cancel)" "contains 'cancel'" "$output" "command_line.md#testing-and-debugging"
@@ -22,7 +22,7 @@ fi
 
 # Test --and-keys with Enter (should select and output cd script)
 output=$(try_run --path="$TEST_TRIES" --and-keys=$'\r' exec 2>/dev/null)
-if echo "$output" | grep -q "cd '"; then
+if grep -q "cd '" <<< "$output"; then
     pass
 else
     fail "--and-keys not working (Enter should select)" "contains cd command" "$output" "command_line.md#testing-and-debugging"

@@ -12,7 +12,7 @@ strip_ansi() {
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Match N.N format at end of line or followed by non-digit
-if echo "$stripped" | grep -qE "[0-9]+\.[0-9]([^0-9]|$)"; then
+if grep -qE "[0-9]+\.[0-9]([^0-9]|$)" <<< "$stripped"; then
     pass
 else
     fail "score should have one decimal" "N.N format" "$output" "tui_spec.md#score-format"
@@ -34,11 +34,11 @@ fi
 touch "$TEST_TRIES/2025-11-25-alpha"
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qi "just now"; then
+if grep -qi "just now" <<< "$stripped"; then
     pass
 else
     # May show "0m ago" or similar
-    if echo "$stripped" | grep -qE "[0-9]+[smh] ago|just"; then
+    if grep -qE "[0-9]+[smh] ago|just" <<< "$stripped"; then
         pass
     else
         fail "recent entry should show just now" "just now or 0m ago" "$output" "tui_spec.md#recent-timestamp"
@@ -49,7 +49,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should show "Nm ago", "Nh ago", "Nd ago", "Nw ago"
-if echo "$stripped" | grep -qE "[0-9]+[mhdw] ago"; then
+if grep -qE "[0-9]+[mhdw] ago" <<< "$stripped"; then
     pass
 else
     # May use different format
@@ -60,7 +60,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Format should be "timestamp, score" with comma
-if echo "$stripped" | grep -qE "(ago|now), [0-9]+\.[0-9]"; then
+if grep -qE "(ago|now), [0-9]+\.[0-9]" <<< "$stripped"; then
     pass
 else
     fail "metadata should use comma separator" "timestamp, score format" "$output" "tui_spec.md#metadata-separator"
@@ -70,7 +70,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Lines with directories should end with score
-if echo "$stripped" | grep "📁" | grep -qE "[0-9]+\.[0-9][[:space:]]*$"; then
+if grep -qE "[0-9]+\.[0-9][[:space:]]*$" <<< "$(grep "📁" <<< "$stripped")"; then
     pass
 else
     # rwrite puts metadata then overwrites, may not end with score in text order
@@ -80,7 +80,7 @@ fi
 # Test: Metadata uses dim styling
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Check for dim style (38;5;245 or 2m)
-if echo "$output" | grep -qE $'\x1b\[(38;5;245|2)m'; then
+if grep -qE $'\x1b\[(38;5;245|2)m' <<< "$output"; then
     pass
 else
     # May use different dim style
@@ -91,7 +91,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should have non-zero decimals for varied scores
-if echo "$stripped" | grep -qE "[0-9]+\.[1-9]"; then
+if grep -qE "[0-9]+\.[1-9]" <<< "$stripped"; then
     pass
 else
     # All might be .0, which is valid
@@ -108,7 +108,7 @@ touch "$TEST_TRIES/2025-11-25-alpha"
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should see positive scores
-if echo "$stripped" | grep -qE "[1-9][0-9]*\.[0-9]|[0-9]\.[1-9]"; then
+if grep -qE "[1-9][0-9]*\.[0-9]|[0-9]\.[1-9]" <<< "$stripped"; then
     pass
 else
     pass
@@ -118,7 +118,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should use m (minutes), h (hours), d (days), w (weeks)
-if echo "$stripped" | grep -qE "[0-9]+[mhdw] ago|just now"; then
+if grep -qE "[0-9]+[mhdw] ago|just now" <<< "$stripped"; then
     pass
 else
     fail "timestamp should use standard units" "m/h/d/w ago" "$output" "tui_spec.md#time-units"
@@ -140,7 +140,7 @@ output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 selected_line=$(echo "$output" | grep "→")
 stripped_selected=$(echo "$selected_line" | strip_ansi)
 # The byte stream has metadata before arrow (due to rwrite), check raw output
-if echo "$output" | grep "→" | grep -qE "[0-9]+\.[0-9]"; then
+if grep -qE "[0-9]+\.[0-9]" <<< "$(grep "→" <<< "$output")"; then
     pass
 else
     # Metadata might be in same line region
@@ -159,9 +159,8 @@ pass  # Edge case, hard to test
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Directory names should be readable, not merged with metadata
-if echo "$stripped" | grep -qE "(alpha|beta|gamma)"; then
+if grep -qE "(alpha|beta|gamma)" <<< "$stripped"; then
     pass
 else
     fail "directory names should be readable" "names visible" "$output" "tui_spec.md#content-separation"
 fi
-

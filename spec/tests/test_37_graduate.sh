@@ -10,7 +10,7 @@ touch -t 202506010000 "$GRAD_DIR/2025-06-01-my-experiment"
 
 # Test: Ctrl-G then ESC cancels without graduating
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ESC' exec 2>/dev/null)
-if echo "$output" | grep -q "mv "; then
+if grep -q "mv " <<< "$output"; then
     fail "Ctrl-G then Esc should cancel" "no mv" "$output" "graduate"
 else
     pass
@@ -18,35 +18,35 @@ fi
 
 # Test: Ctrl-G then Enter generates move script
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "mv "; then
+if grep -q "mv " <<< "$output"; then
     pass
 else
     fail "Ctrl-G then Enter should generate move script" "mv command" "$output" "graduate"
 fi
 
 # Test: Graduate script creates a symlink
-if echo "$output" | grep -q "ln -s "; then
+if grep -q "ln -s " <<< "$output"; then
     pass
 else
     fail "Graduate script should create symlink" "ln -s" "$output" "graduate"
 fi
 
 # Test: Graduate script includes cd to destination
-if echo "$output" | grep -q "cd "; then
+if grep -q "cd " <<< "$output"; then
     pass
 else
     fail "Graduate script should cd to destination" "cd" "$output" "graduate"
 fi
 
 # Test: Graduate strips date prefix from destination name
-if echo "$output" | grep "mv " | grep -q "my-experiment"; then
+if grep -q "mv .*my-experiment" <<< "$output"; then
     pass
 else
     fail "Graduate should strip date prefix" "my-experiment in destination" "$output" "graduate"
 fi
 
 # Test: Graduate script includes echo with graduation message
-if echo "$output" | grep -q "Graduated:"; then
+if grep -q "Graduated:" <<< "$output"; then
     pass
 else
     fail "Graduate script should show graduation message" "Graduated:" "$output" "graduate"
@@ -54,7 +54,7 @@ fi
 
 # Test: TRY_PROJECTS overrides destination directory
 output=$(TRY_PROJECTS="$PROJ_DIR" try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "$PROJ_DIR"; then
+if grep -q "$PROJ_DIR" <<< "$output"; then
     pass
 else
     fail "TRY_PROJECTS should override destination" "$PROJ_DIR in output" "$output" "graduate"
@@ -63,7 +63,7 @@ fi
 # Test: Default destination uses parent of TRY_PATH
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
 parent_dir=$(dirname "$GRAD_DIR")
-if echo "$output" | grep -q "$parent_dir"; then
+if grep -q "$parent_dir" <<< "$output"; then
     pass
 else
     fail "Default destination should use parent of tries path" "$parent_dir in output" "$output" "graduate"
@@ -73,7 +73,7 @@ fi
 NO_DATE_DIR=$(mktemp -d)
 mkdir -p "$NO_DATE_DIR/plain-project"
 output=$(try_run --path="$NO_DATE_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep "mv " | grep -q "plain-project"; then
+if grep -q "mv .*plain-project" <<< "$output"; then
     pass
 else
     fail "Entry without date prefix should keep full name" "plain-project" "$output" "graduate"
@@ -84,7 +84,7 @@ WT_DIR=$(mktemp -d)
 mkdir -p "$WT_DIR/2025-06-01-worktree-test"
 echo "gitdir: /tmp/fake-repo/.git/worktrees/worktree-test" > "$WT_DIR/2025-06-01-worktree-test/.git"
 output=$(try_run --path="$WT_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "git worktree move"; then
+if grep -q "git worktree move" <<< "$output"; then
     pass
 else
     fail "Git worktree should use git worktree move" "git worktree move" "$output" "graduate"
@@ -92,7 +92,7 @@ fi
 
 # Test: Regular directory uses plain mv (not git worktree move)
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "git worktree move"; then
+if grep -q "git worktree move" <<< "$output"; then
     fail "Non-worktree should use mv, not git worktree move" "plain mv" "$output" "graduate"
 else
     pass
@@ -101,15 +101,15 @@ fi
 # Test: Symlink source path points to the original try basename
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
 symlink_line=$(echo "$output" | grep "ln -s ")
-if echo "$symlink_line" | grep -q "2025-06-01-my-experiment"; then
+if grep -q "2025-06-01-my-experiment" <<< "$symlink_line"; then
     pass
 else
     fail "Symlink should be created at original try path" "2025-06-01-my-experiment in ln -s" "$symlink_line" "graduate"
 fi
 
 # Test: Symlink target matches the mv destination
-mv_dest=$(echo "$output" | grep "^mv \|^  mv " | grep -oP "'\K[^']+(?=')" | tail -1)
-ln_target=$(echo "$output" | grep "ln -s " | grep -oP "'\K[^']+(?=')" | head -1)
+mv_dest=$(echo "$output" | grep "^mv \|^  mv " | sed -n "s/.*'\([^']*\)'.*/\1/p" | tail -1)
+ln_target=$(grep -m 1 "ln -s " <<< "$output" | sed -n "s/^[^']*'\([^']*\)'.*/\1/p")
 if [ "$mv_dest" = "$ln_target" ]; then
     pass
 else
@@ -118,7 +118,7 @@ fi
 
 # Test: Ctrl-G then Ctrl-C also cancels
 output=$(try_run --path="$GRAD_DIR" --and-keys='CTRL-G,CTRL-D' exec 2>/dev/null)
-if echo "$output" | grep -q "mv "; then
+if grep -q "mv " <<< "$output"; then
     fail "Ctrl-G then Ctrl-C/D should cancel" "no mv" "$output" "graduate"
 else
     pass
@@ -130,14 +130,14 @@ EDIT_DIR=$(mktemp -d)
 mkdir -p "$EDIT_DIR/2025-06-01-editme"
 DEST_DIR=$(mktemp -d)
 output=$(try_run --path="$EDIT_DIR" --and-keys="CTRL-G,CTRL-A,CTRL-K,TYPE=${DEST_DIR}/custom-name,ENTER" exec 2>/dev/null)
-if echo "$output" | grep "mv " | grep -q "$DEST_DIR/custom-name"; then
+if grep -q "mv .*$DEST_DIR/custom-name" <<< "$output"; then
     pass
 else
     fail "Should be able to edit destination path" "$DEST_DIR/custom-name" "$output" "graduate"
 fi
 
 # Test: Edited destination appears in symlink target too
-if echo "$output" | grep "ln -s " | grep -q "$DEST_DIR/custom-name"; then
+if grep -q "ln -s .*$DEST_DIR/custom-name" <<< "$output"; then
     pass
 else
     fail "Symlink target should match edited destination" "$DEST_DIR/custom-name" "$output" "graduate"
@@ -201,12 +201,12 @@ fi
 REG_DIR=$(mktemp -d)
 mkdir -p "$REG_DIR/2025-06-01-regular-repo/.git/objects"
 output=$(try_run --path="$REG_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "git worktree move"; then
+if grep -q "git worktree move" <<< "$output"; then
     fail "Regular .git directory should use mv, not git worktree move" "plain mv" "$output" "graduate"
 else
     pass
 fi
-if echo "$output" | grep -q "^mv \|  mv "; then
+if grep -q "^mv \|  mv " <<< "$output"; then
     pass
 else
     fail "Regular .git directory should use plain mv" "mv command" "$output" "graduate"
@@ -216,7 +216,7 @@ fi
 MULTI_DIR=$(mktemp -d)
 mkdir -p "$MULTI_DIR/2025-12-31-year-end"
 output=$(try_run --path="$MULTI_DIR" --and-keys='CTRL-G,ENTER' exec 2>/dev/null)
-if echo "$output" | grep "mv " | grep -q "/year-end'"; then
+if grep -q "mv .*/year-end'" <<< "$output"; then
     pass
 else
     fail "Should strip YYYY-MM-DD- prefix from various dates" "year-end" "$output" "graduate"

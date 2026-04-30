@@ -17,8 +17,8 @@ tui_wait 0.3
 tui_type "alpha"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "alpha"; then
-    if ! echo "$TUI_LAST_OUTPUT" | grep -q "beta"; then
+if grep -q "alpha" <<< "$TUI_LAST_OUTPUT"; then
+    if ! grep -q "beta" <<< "$TUI_LAST_OUTPUT"; then
         pass
     else
         fail "Typing alpha should filter out beta" "only alpha visible" "$TUI_LAST_OUTPUT"
@@ -33,7 +33,7 @@ tui_wait 0.3
 tui_type "test"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "Search.*test"; then
+if grep -q "Search.*test" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Search term should appear in input field" "Search: test" "$TUI_LAST_OUTPUT"
@@ -45,7 +45,7 @@ tui_wait 0.3
 tui_type "gam"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "gamma"; then
+if grep -q "gamma" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Fuzzy match gam should find gamma" "gamma" "$TUI_LAST_OUTPUT"
@@ -60,7 +60,7 @@ tui_send BSpace
 tui_send BSpace
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "alpha"; then
+if grep -q "alpha" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Backspace should remove characters" "alpha visible after backspace" "$TUI_LAST_OUTPUT"
@@ -74,7 +74,7 @@ tui_wait 0.1
 tui_send C-w
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "alpha-$"; then
+if grep -q "alpha-$" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     # Accept if search shows alpha or is partially cleared
@@ -99,7 +99,7 @@ tui_wait 0.3
 tui_type "newproject"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "Create new"; then
+if grep -q "Create new" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Create new should appear when typing" "Create new" "$TUI_LAST_OUTPUT"
@@ -111,8 +111,8 @@ tui_wait 0.3
 tui_type "zzzznotfound"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "Create new"; then
-    if ! echo "$TUI_LAST_OUTPUT" | grep -q "alpha\|beta\|gamma"; then
+if grep -q "Create new" <<< "$TUI_LAST_OUTPUT"; then
+    if ! grep -q "alpha\|beta\|gamma" <<< "$TUI_LAST_OUTPUT"; then
         pass
     else
         fail "No matching entries should hide existing dirs" "only Create new" "$TUI_LAST_OUTPUT"

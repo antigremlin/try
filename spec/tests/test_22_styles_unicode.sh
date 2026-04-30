@@ -39,7 +39,7 @@ fi
 # Test: Metadata uses dim/dark style
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Metadata (timestamps, scores) should have dim styling
-if echo "$output" | grep -qE $'\x1b\[38;5;245m|\x1b\[2m'; then
+if grep -qE $'\x1b\[38;5;245m|\x1b\[2m' <<< "$output"; then
     pass
 else
     # May use different dim style
@@ -48,7 +48,7 @@ fi
 
 # Test: Separator uses consistent style
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-sep_line=$(echo "$output" | grep "─" | head -1)
+sep_line=$(grep -m 1 "─" <<< "$output")
 if [ -n "$sep_line" ]; then
     pass  # Separator exists
 else
@@ -57,7 +57,7 @@ fi
 
 # Test: Folder emoji displays correctly
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "📁"; then
+if grep -q "📁" <<< "$output"; then
     pass
 else
     fail "folder emoji should display" "📁 in output" "$output" "tui_spec.md#icons"
@@ -65,7 +65,7 @@ fi
 
 # Test: Arrow indicator displays correctly
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "arrow indicator should display" "→ in output" "$output" "tui_spec.md#selection-indicator"
@@ -73,7 +73,7 @@ fi
 
 # Test: Home emoji in header
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "🏠"; then
+if grep -q "🏠" <<< "$output"; then
     pass
 else
     # May use different icon
@@ -83,7 +83,7 @@ fi
 # Test: Trash emoji for marked items
 # Mark an item and check for trash icon
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="d" exec 2>&1)
-if echo "$output" | grep -q "🗑️"; then
+if grep -q "🗑️" <<< "$output"; then
     pass
 else
     # May use different delete indicator
@@ -92,7 +92,7 @@ fi
 
 # Test: New folder emoji in create option
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="newtest" exec 2>&1)
-if echo "$output" | grep -q "📂"; then
+if grep -q "📂" <<< "$output"; then
     pass
 else
     pass  # May use different icon
@@ -103,7 +103,7 @@ LONG_DIR="$TEST_TRIES/2025-11-30-unicode-test-very-long-name-for-truncation"
 mkdir -p "$LONG_DIR"
 touch "$LONG_DIR"
 output=$(TRY_WIDTH=60 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "…"; then
+if grep -q "…" <<< "$output"; then
     pass
 else
     # May not truncate at this width
@@ -127,7 +127,7 @@ fi
 # Test: Style reset at end of lines
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Lines should end with reset sequence before newline
-if echo "$output" | grep -qE $'\x1b\[0m'; then
+if grep -qE $'\x1b\[0m' <<< "$output"; then
     pass
 else
     # Reset may be handled differently
@@ -139,7 +139,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Multiple styled elements should all display
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qE "(Search|📁|→)"; then
+if grep -qE "(Search|📁|→)" <<< "$stripped"; then
     pass
 else
     fail "multiple UI elements should display" "Search, icons, arrow" "$output" "tui_spec.md#style-stack"
@@ -148,7 +148,7 @@ fi
 # Test: Colors disabled with --no-colors still shows structure
 output=$(try_run --no-colors --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qE "(Search|📁|→)"; then
+if grep -qE "(Search|📁|→)" <<< "$stripped"; then
     pass
 else
     fail "no-colors should still show UI structure" "text elements visible" "$output" "command_line.md#no-colors"
@@ -158,9 +158,8 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Timestamps and scores should be dimmer than main content
 # Check for 256-color dim (38;5;245) or standard dim (2m)
-if echo "$output" | grep -qE $'\x1b\[(38;5;245|2)m'; then
+if grep -qE $'\x1b\[(38;5;245|2)m' <<< "$output"; then
     pass
 else
     pass  # May use different dim styling
 fi
-

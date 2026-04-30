@@ -11,7 +11,7 @@ mkdir -p "$DEL_TEST_DIR/2025-11-03-third"
 
 # Test: Esc exits without action (no delete started)
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='ESC' exec 2>/dev/null)
-if [ -z "$output" ] || ! echo "$output" | grep -q "rm -rf"; then
+if [ -z "$output" ] || ! grep -q "rm -rf" <<< "$output"; then
     pass
 else
     fail "Plain Esc should exit without delete" "no output" "$output" "tui_spec.md#keyboard-input"
@@ -19,7 +19,7 @@ fi
 
 # Test: Ctrl-D then Esc exits delete mode without deleting
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='CTRL-D,ESC' exec 2>/dev/null)
-if echo "$output" | grep -q "rm -rf"; then
+if grep -q "rm -rf" <<< "$output"; then
     fail "Ctrl-D then Esc should cancel delete" "no rm -rf" "$output" "delete_spec.md#step-3-confirm-or-cancel"
 else
     pass
@@ -27,28 +27,28 @@ fi
 
 # Test: Single delete - Ctrl-D + Enter + YES generates delete script
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='CTRL-D,ENTER,Y,E,S,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "rm -rf"; then
+if grep -q "rm -rf" <<< "$output"; then
     pass
 else
     fail "Ctrl-D + Enter + YES should generate delete script" "rm -rf command" "$output" "delete_spec.md#script-output-format"
 fi
 
 # Test: Delete script has cd to base dir
-if echo "$output" | grep -q "cd '.*' &&"; then
+if grep -q "cd '.*' &&" <<< "$output"; then
     pass
 else
     fail "Delete script should cd to base dir" "cd 'path' &&" "$output" "delete_spec.md#script-components"
 fi
 
 # Test: Delete script uses test -d 'name' check (POSIX-compatible)
-if echo "$output" | grep -q 'test -d '; then
+if grep -q 'test -d ' <<< "$output"; then
     pass
 else
     fail "Delete script should check directory exists" "test -d 'name'" "$output" "delete_spec.md#script-components"
 fi
 
 # Test: Delete script ends with PWD restoration (falls back to tries base path)
-if echo "$output" | grep -qE 'cd .* \|\| cd '; then
+if grep -qE 'cd .* \|\| cd ' <<< "$output"; then
     pass
 else
     fail "Delete script should restore PWD" "cd ... || cd <base_path>" "$output" "delete_spec.md#script-components"
@@ -63,7 +63,7 @@ fi
 
 # Test: Ctrl-D + Enter with NO cancels
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='CTRL-D,ENTER,n,o,ENTER' exec 2>/dev/null)
-if echo "$output" | grep -q "rm -rf"; then
+if grep -q "rm -rf" <<< "$output"; then
     fail "Confirming with 'no' should cancel delete" "no rm -rf" "$output" "delete_spec.md#step-4-type-yes-to-delete"
 else
     pass
@@ -81,7 +81,7 @@ fi
 
 # Test: Toggle - Ctrl-D twice on same item should unmark, Esc exits
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='CTRL-D,CTRL-D,ESC' exec 2>/dev/null)
-if echo "$output" | grep -q "rm -rf"; then
+if grep -q "rm -rf" <<< "$output"; then
     fail "Double Ctrl-D should toggle (unmark)" "no rm -rf" "$output" "delete_spec.md#step-1-mark-items"
 else
     pass
@@ -89,7 +89,7 @@ fi
 
 # Test: Delete uses basename not full path in rm command
 output=$(try_run --path="$DEL_TEST_DIR" --and-keys='CTRL-D,ENTER,Y,E,S,ENTER' exec 2>/dev/null)
-if echo "$output" | grep "rm -rf" | grep -q "rm -rf '2025-"; then
+if grep -q "rm -rf '2025-" <<< "$(grep "rm -rf" <<< "$output")"; then
     pass
 else
     fail "Delete should use basename in rm -rf" "rm -rf 'name'" "$output" "delete_spec.md#per-item-delete-commands"

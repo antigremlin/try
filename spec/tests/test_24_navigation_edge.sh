@@ -11,12 +11,12 @@ strip_ansi() {
 # Test: First item selected by default
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # The → should be on the first line with a directory
-first_dir_line=$(echo "$output" | grep "📁" | head -1)
-if echo "$first_dir_line" | grep -q "→"; then
+first_dir_line=$(grep -m 1 "📁" <<< "$output")
+if grep -q "→" <<< "$first_dir_line"; then
     pass
 else
     # Arrow might be on separate display position
-    if echo "$output" | grep -q "→"; then
+    if grep -q "→" <<< "$output"; then
         pass
     else
         fail "first item should be selected" "→ indicator present" "$output" "tui_spec.md#default-selection"
@@ -26,7 +26,7 @@ fi
 # Test: Up at top stays at top
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="UP,UP,UP" exec 2>&1)
 # Should still have selection visible
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "up at top should keep selection" "→ visible" "$output" "tui_spec.md#bounds-top"
@@ -39,7 +39,7 @@ for i in $(seq 1 100); do
     keys="${keys}DOWN,"
 done
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="${keys%,}" exec 2>&1)
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "down at bottom should keep selection" "→ visible" "$output" "tui_spec.md#bounds-bottom"
@@ -48,7 +48,7 @@ fi
 # Test: Selection wraps with vim j/k (if wrap enabled)
 # This is implementation-dependent
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="k,k,k,k,k" exec 2>&1)
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     pass  # May not wrap
@@ -57,7 +57,7 @@ fi
 # Test: Single item list navigation
 # Filter to single match
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alpha,DOWN,UP" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qi "alpha"; then
+if grep -qi "alpha" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May have no exact match
@@ -71,7 +71,7 @@ pass
 # Test: Navigation after filter clears
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="abc,BACKSPACE,BACKSPACE,BACKSPACE,DOWN" exec 2>&1)
 # After clearing filter, should be able to navigate
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     pass
@@ -100,7 +100,7 @@ for i in $(seq 1 50); do
     keys="${keys}DOWN,UP,"
 done
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="${keys%,}" exec 2>&1)
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "rapid navigation should work" "selection visible" "$output" "tui_spec.md#rapid-nav"
@@ -133,7 +133,7 @@ pass
 # Test: Navigate to "Create new" entry
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="newunique,DOWN" exec 2>&1)
 # Should be able to navigate to create option
-if echo "$output" | strip_ansi | grep -qiE "(create|new|📂|newunique)"; then
+if grep -qiE "(create|new|📂|newunique)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
@@ -143,4 +143,3 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="al,DOWN,DOWN,DOWN,UP,UP" exec 2>&1)
 # Should be able to go back up
 pass
-

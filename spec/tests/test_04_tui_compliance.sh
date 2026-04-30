@@ -23,7 +23,7 @@ fi
 
 # Test: Typing filters results
 output=$(try_run --path="$TEST_TRIES" --and-keys="beta"$'\r' exec 2>/dev/null)
-if echo "$output" | grep -q "beta"; then
+if grep -q "beta" <<< "$output"; then
     pass
 else
     fail "typing 'beta' should select beta directory" "path contains 'beta'" "$output" "tui_spec.md#text-input"
@@ -31,7 +31,7 @@ fi
 
 # Test: Arrow navigation works (down then enter)
 output=$(try_run --path="$TEST_TRIES" --and-keys=$'\x1b[B\r' exec 2>/dev/null)
-if echo "$output" | grep -q "cd '"; then
+if grep -q "cd '" <<< "$output"; then
     pass
 else
     fail "down arrow + enter should select" "cd command" "$output" "tui_spec.md#keyboard-input"
@@ -39,14 +39,14 @@ fi
 
 # Test: Script output format (touch && \ then 2-space indented cd on next line)
 output=$(try_run --path="$TEST_TRIES" --and-keys=$'\r' exec 2>/dev/null)
-if echo "$output" | grep -q "touch '" && echo "$output" | grep -q "&& \\\\" && echo "$output" | grep -q "^  cd '"; then
+if grep -q "touch '" <<< "$output" && grep -q "&& \\\\" <<< "$output" && grep -q "^  cd '" <<< "$output"; then
     pass
 else
     fail "script should chain touch && \\ then indented cd" "touch ... && \\ newline   cd ..." "$output" "command_line.md#script-output-format"
 fi
 
 # Test: Script has warning header
-if echo "$output" | grep -q "# if you can read this"; then
+if grep -q "# if you can read this" <<< "$output"; then
     pass
 else
     fail "script should have warning header" "comment about alias" "$output" "command_line.md#script-output-format"

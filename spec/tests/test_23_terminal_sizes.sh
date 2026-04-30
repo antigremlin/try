@@ -12,7 +12,7 @@ strip_ansi() {
 output=$(TRY_WIDTH=80 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should show entries with metadata (score appears on same "line" due to rwrite)
-if echo "$stripped" | grep -q "📁" && echo "$stripped" | grep -qE "[0-9]+\.[0-9]"; then
+if grep -q "📁" <<< "$stripped" && grep -qE "[0-9]+\.[0-9]" <<< "$stripped"; then
     pass
 else
     fail "80x24 should show entries with metadata" "directory and score" "$output" "tui_spec.md#standard-terminal"
@@ -22,7 +22,7 @@ fi
 output=$(TRY_WIDTH=120 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Wide terminal should show full metadata
-if echo "$stripped" | grep -qE "[0-9]+\.[0-9]"; then
+if grep -qE "[0-9]+\.[0-9]" <<< "$stripped"; then
     pass
 else
     fail "wide terminal should show metadata" "scores visible" "$output" "tui_spec.md#wide-terminal"
@@ -31,7 +31,7 @@ fi
 # Test: Narrow terminal (40 columns)
 output=$(TRY_WIDTH=40 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should still show directories, may truncate
-if echo "$output" | strip_ansi | grep -qE "📁|…"; then
+if grep -qE "📁|…" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "narrow terminal should show entries" "directories or truncation" "$output" "tui_spec.md#narrow-terminal"
@@ -40,7 +40,7 @@ fi
 # Test: Very narrow terminal (30 columns)
 output=$(TRY_WIDTH=30 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should handle gracefully
-if echo "$output" | strip_ansi | grep -qE "(📁|→|Search)"; then
+if grep -qE "(📁|→|Search)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May be too narrow for full display
@@ -66,7 +66,7 @@ fi
 output=$(TRY_WIDTH=80 TRY_HEIGHT=12 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should show header, some entries, footer
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qE "(Search|📁)"; then
+if grep -qE "(Search|📁)" <<< "$stripped"; then
     pass
 else
     fail "short terminal should show UI" "search or directories" "$output" "tui_spec.md#short-terminal"
@@ -80,7 +80,7 @@ pass
 # Test: Very wide terminal (200 columns)
 output=$(TRY_WIDTH=200 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Metadata should be right-aligned far to the right
-if echo "$output" | strip_ansi | grep -qE "[0-9]+\.[0-9]"; then
+if grep -qE "[0-9]+\.[0-9]" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "very wide terminal should show metadata" "scores visible" "$output" "tui_spec.md#wide-terminal"
@@ -88,7 +88,7 @@ fi
 
 # Test: Separator fills terminal width
 output=$(TRY_WIDTH=60 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-sep_line=$(echo "$output" | strip_ansi | grep "^─" | head -1)
+sep_line=$(printf '%s\n' "$output" | strip_ansi | grep -m 1 "^─")
 if [ -n "$sep_line" ]; then
     sep_len=${#sep_line}
     # Should be close to 60 chars (terminal width)
@@ -103,7 +103,7 @@ fi
 
 # Test: Square terminal (40x40)
 output=$(TRY_WIDTH=40 TRY_HEIGHT=40 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | strip_ansi | grep -qE "📁"; then
+if grep -qE "📁" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "square terminal should work" "directories visible" "$output" "tui_spec.md#terminal-ratio"
@@ -111,7 +111,7 @@ fi
 
 # Test: Extreme aspect ratio (200x10)
 output=$(TRY_WIDTH=200 TRY_HEIGHT=10 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | strip_ansi | grep -qE "(Search|📁)"; then
+if grep -qE "(Search|📁)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # Extreme ratio may have limited display
@@ -124,7 +124,7 @@ pass  # Should not crash
 # Test: Header visible at various widths
 for width in 40 60 80 100 120; do
     output=$(TRY_WIDTH=$width TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-    if echo "$output" | strip_ansi | grep -qi "try"; then
+    if grep -qi "try" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
         continue
     else
         fail "header should be visible at width $width" "Try title" "$output" "tui_spec.md#header-visibility"
@@ -136,7 +136,7 @@ pass
 # Test: Footer visible at various widths
 for width in 40 60 80 100 120; do
     output=$(TRY_WIDTH=$width TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-    if echo "$output" | strip_ansi | grep -qiE "(navigate|enter|esc|cancel)"; then
+    if grep -qiE "(navigate|enter|esc|cancel)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
         continue
     else
         # Footer may be truncated at narrow widths
@@ -151,11 +151,10 @@ LONG_DIR="$TEST_TRIES/2025-11-30-this-is-a-long-name-for-truncation-test"
 mkdir -p "$LONG_DIR"
 touch "$LONG_DIR"
 output=$(TRY_WIDTH=60 TRY_HEIGHT=24 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
-if echo "$output" | grep -q "…"; then
+if grep -q "…" <<< "$output"; then
     pass
 else
     # May fit without truncation depending on display
     pass
 fi
 rm -rf "$LONG_DIR"
-

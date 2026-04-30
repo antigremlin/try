@@ -16,7 +16,7 @@ tui_wait 0.3
 tui_send C-r
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -qi "Rename\|New name"; then
+if grep -qi "Rename\|New name" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Ctrl-R should enter rename mode" "Rename or New name label" "$TUI_LAST_OUTPUT"
@@ -28,7 +28,7 @@ tui_wait 0.3
 tui_send C-r
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "📝"; then
+if grep -q "📝" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Rename mode should show pencil emoji" "📝" "$TUI_LAST_OUTPUT"
@@ -40,7 +40,7 @@ tui_wait 0.3
 tui_send C-r
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "another\|Current"; then
+if grep -q "another\|Current" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Rename should show current name" "Current: or name" "$TUI_LAST_OUTPUT"
@@ -55,7 +55,7 @@ tui_send Escape
 tui_wait 0.2
 tui_capture
 # After escape, should be back to normal mode (no Rename label)
-if echo "$TUI_LAST_OUTPUT" | grep -qi "↑/↓.*Navigate"; then
+if grep -qi "↑/↓.*Navigate" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     # Just check we're not in rename mode
@@ -70,7 +70,7 @@ tui_wait 0.1
 tui_type "newname"
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "newname"; then
+if grep -q "newname" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Typing in rename should update name" "newname" "$TUI_LAST_OUTPUT"
@@ -85,7 +85,7 @@ tui_type "x"  # Add x to make it different
 tui_send Enter
 tui_wait 0.3
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -q "mv"; then
+if grep -q "mv" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Enter in rename should generate mv" "mv command" "$TUI_LAST_OUTPUT"
@@ -97,7 +97,7 @@ tui_wait 0.3
 tui_send C-r
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -qi "Enter.*Confirm"; then
+if grep -qi "Enter.*Confirm" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Rename should show Enter: Confirm hint" "Enter: Confirm" "$TUI_LAST_OUTPUT"
@@ -109,7 +109,7 @@ tui_wait 0.3
 tui_send C-r
 tui_wait 0.2
 tui_capture
-if echo "$TUI_LAST_OUTPUT" | grep -qi "Esc.*Cancel"; then
+if grep -qi "Esc.*Cancel" <<< "$TUI_LAST_OUTPUT"; then
     pass
 else
     fail "Rename should show Esc: Cancel hint" "Esc: Cancel" "$TUI_LAST_OUTPUT"

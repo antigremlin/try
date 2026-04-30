@@ -13,7 +13,7 @@ strip_ansi() {
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alp" exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Should either show "alp" in search field OR filter to show "alpha"
-if echo "$stripped" | grep -qE "(alp|alpha)"; then
+if grep -qE "(alp|alpha)" <<< "$stripped"; then
     pass
 else
     fail "search field should show typed text" "text 'alp' or 'alpha' visible" "$output" "tui_spec.md#search-input"
@@ -23,7 +23,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="abc,BACKSPACE" exec 2>&1)
 # Should show "ab" not "abc"
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -q "ab" && ! echo "$stripped" | grep "Search:" | grep -q "abc"; then
+if grep -q "ab" <<< "$stripped" && ! grep -q "abc" <<< "$(grep "Search:" <<< "$stripped")"; then
     pass
 else
     # Backspace might have worked, just verify something reasonable
@@ -44,7 +44,7 @@ pass  # Implementation-dependent
 
 # Test: Input accepts spaces
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="a b" exec 2>&1)
-if echo "$output" | strip_ansi | grep -q "a b"; then
+if grep -q "a b" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     # Spaces might be handled differently
@@ -55,7 +55,7 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alpha-test" exec 2>&1)
 # Should show "alpha-test" in search or filter to alpha
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qE "(alpha|test|-)"; then
+if grep -qE "(alpha|test|-)" <<< "$stripped"; then
     pass
 else
     fail "input should accept special characters" "text with hyphen" "$output" "tui_spec.md#search-input"
@@ -65,7 +65,7 @@ fi
 LONG_INPUT="this-is-a-very-long-search-query-that-might-overflow"
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="$LONG_INPUT" exec 2>&1)
 # Should not crash, may truncate display
-if echo "$output" | strip_ansi | grep -qE "(this-is|overflow|…)"; then
+if grep -qE "(this-is|overflow|…)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # As long as no crash
@@ -90,7 +90,7 @@ fi
 # Test: Search is case-insensitive
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="ALPHA" exec 2>&1)
 # Should match "alpha" directory
-if echo "$output" | strip_ansi | grep -qi "alpha"; then
+if grep -qi "alpha" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "search should be case-insensitive" "alpha match for ALPHA query" "$output" "tui_spec.md#fuzzy-matching"
@@ -98,7 +98,7 @@ fi
 
 # Test: Partial match works
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alp" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qi "alpha"; then
+if grep -qi "alpha" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "partial match should work" "alpha visible for 'alp' query" "$output" "tui_spec.md#fuzzy-matching"
@@ -118,4 +118,3 @@ else
     # As long as the UI shows something reasonable
     pass
 fi
-

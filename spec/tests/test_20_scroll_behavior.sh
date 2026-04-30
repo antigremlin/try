@@ -26,7 +26,7 @@ setup_scroll_dirs
 output=$(try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
 # Some entry should be visible (sorted by recency, so may not be scroll-test-01)
-if echo "$stripped" | grep -qE "(scroll-test|alpha|beta|gamma|📁)"; then
+if grep -qE "(scroll-test|alpha|beta|gamma|📁)" <<< "$stripped"; then
     pass
 else
     fail "initial view should show entries" "entries visible" "$output" "tui_spec.md#scroll-initial"
@@ -50,7 +50,7 @@ for i in $(seq 1 10); do
 done
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="${keys%,}" exec 2>&1)
 # The → indicator should be visible (selection is in viewport)
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "selection should follow scroll" "→ indicator visible" "$output" "tui_spec.md#scroll-selection"
@@ -66,7 +66,7 @@ for i in $(seq 1 10); do
 done
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="${keys%,}" exec 2>&1)
 # Should be back near top, first entries visible
-if echo "$output" | strip_ansi | grep -qE "(scroll-test-01|alpha)"; then
+if grep -qE "(scroll-test-01|alpha)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May have different entries depending on sort
@@ -97,7 +97,7 @@ pass  # Implementation-dependent
 keys="DOWN,DOWN,DOWN,DOWN,DOWN,a"
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="$keys" exec 2>&1)
 # After typing 'a', scroll should reset to show matching entries from top
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     pass  # Selection indicator should be visible
@@ -106,7 +106,7 @@ fi
 # Test: Filtered list scrolls independently
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="scroll,DOWN,DOWN,DOWN" exec 2>&1)
 # Should see scroll-test entries, navigated down
-if echo "$output" | strip_ansi | grep -q "scroll-test"; then
+if grep -q "scroll-test" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # Filter may not match
@@ -115,7 +115,7 @@ fi
 # Test: Small terminal height handles scroll correctly
 output=$(TRY_HEIGHT=10 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # With only ~3 visible items, should still show entries
-if echo "$output" | strip_ansi | grep -qE "📁|📂"; then
+if grep -qE "📁|📂" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "small terminal should show entries" "directory icons visible" "$output" "tui_spec.md#small-viewport"
@@ -124,7 +124,7 @@ fi
 # Test: Very small terminal (edge case)
 output=$(TRY_HEIGHT=8 try_run --path="$TEST_TRIES" --and-exit exec 2>&1)
 # Should not crash, may show minimal UI
-if echo "$output" | strip_ansi | grep -qE "(Search|📁|Try)"; then
+if grep -qE "(Search|📁|Try)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May be too small to show much
@@ -137,7 +137,7 @@ for i in $(seq 1 50); do
 done
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="${keys%,}" exec 2>&1)
 # Should stop at last entry, → still visible
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "scroll should stop at last entry" "selection visible" "$output" "tui_spec.md#scroll-bounds"
@@ -146,11 +146,10 @@ fi
 # Test: Scroll doesn't go before first entry
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="UP,UP,UP,UP,UP" exec 2>&1)
 # Should stay at first entry
-if echo "$output" | grep -q "→"; then
+if grep -q "→" <<< "$output"; then
     pass
 else
     fail "scroll should stop at first entry" "selection visible" "$output" "tui_spec.md#scroll-bounds"
 fi
 
 cleanup_scroll_dirs
-

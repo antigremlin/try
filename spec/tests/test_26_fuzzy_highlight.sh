@@ -28,8 +28,8 @@ fi
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alpha" exec 2>&1)
 # alpha should be top match for "alpha"
 stripped=$(echo "$output" | strip_ansi)
-first_dir=$(echo "$stripped" | grep "→" | head -1)
-if echo "$first_dir" | grep -qi "alpha"; then
+first_dir=$(grep -m 1 "→" <<< "$stripped")
+if grep -qi "alpha" <<< "$first_dir"; then
     pass
 else
     # May not be exact first due to recency
@@ -39,7 +39,7 @@ fi
 # Test: Prefix matches score highest
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="gam" exec 2>&1)
 stripped=$(echo "$output" | strip_ansi)
-if echo "$stripped" | grep -qi "gamma"; then
+if grep -qi "gamma" <<< "$stripped"; then
     pass
 else
     fail "prefix match should show entry" "gamma visible" "$output" "fuzzy_matching.md#prefix-bonus"
@@ -59,7 +59,7 @@ fi
 
 # Test: Case-insensitive matching
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="BETA" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qi "beta"; then
+if grep -qi "beta" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "case-insensitive match should work" "beta visible" "$output" "fuzzy_matching.md#case-insensitive"
@@ -67,7 +67,7 @@ fi
 
 # Test: Partial word matches
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="bet" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qi "beta"; then
+if grep -qi "beta" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "partial match should work" "beta visible" "$output" "fuzzy_matching.md#partial-match"
@@ -76,7 +76,7 @@ fi
 # Test: Multiple word matching
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="project long" exec 2>&1)
 # Should match entries with both "project" and "long"
-if echo "$output" | strip_ansi | grep -qiE "(project|long)"; then
+if grep -qiE "(project|long)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May not have matching entries
@@ -84,7 +84,7 @@ fi
 
 # Test: Date prefix matching
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="2025-11" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qE "2025-11"; then
+if grep -qE "2025-11" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May not have 2025-11 entries
@@ -93,7 +93,7 @@ fi
 # Test: Highlight color is distinctive
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="alph" exec 2>&1)
 # Match highlight should use bold or yellow (11m or 33m or 1m)
-if echo "$output" | grep -qE $'\x1b\[(1;33|38;5;11|1)m'; then
+if grep -qE $'\x1b\[(1;33|38;5;11|1)m' <<< "$output"; then
     pass
 else
     # Highlighting may use different style
@@ -103,7 +103,7 @@ fi
 # Test: Non-highlighted portions use normal style
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="al" exec 2>&1)
 # After highlighted chars, should have reset or normal style
-if echo "$output" | grep -qE $'\x1b\[0?m'; then
+if grep -qE $'\x1b\[0?m' <<< "$output"; then
     pass
 else
     pass  # May not need explicit reset
@@ -137,7 +137,7 @@ mkdir -p "$LONG_DIR"
 touch "$LONG_DIR"
 output=$(TRY_WIDTH=50 try_run --path="$TEST_TRIES" --and-exit --and-keys="alpha" exec 2>&1)
 # Should show entry possibly truncated with highlights
-if echo "$output" | strip_ansi | grep -qiE "(alpha|…)"; then
+if grep -qiE "(alpha|…)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
@@ -147,7 +147,7 @@ rm -rf "$LONG_DIR"
 # Test: Boundary character highlighting
 # First character match
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="a" exec 2>&1)
-if echo "$output" | strip_ansi | grep -qE "(alpha|📁)"; then
+if grep -qE "(alpha|📁)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass
@@ -162,4 +162,3 @@ pass
 output=$(try_run --path="$TEST_TRIES" --and-exit --and-keys="test" exec 2>&1)
 # Entries with "-test-" should score well
 pass
-

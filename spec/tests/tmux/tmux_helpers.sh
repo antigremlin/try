@@ -71,7 +71,7 @@ tui_assert_substr() {
     local substr="$1"
     local msg="${2:-Output should contain substring}"
     _tui_refresh
-    if echo "$TUI_LAST_OUTPUT" | grep -qF "$substr"; then
+    if grep -qF "$substr" <<< "$TUI_LAST_OUTPUT"; then
         pass
     else
         fail "$msg" "$substr" "$TUI_LAST_OUTPUT"
@@ -82,7 +82,7 @@ tui_assert_re() {
     local pattern="$1"
     local msg="${2:-Output should match pattern}"
     _tui_refresh
-    if echo "$TUI_LAST_OUTPUT" | grep -qE "$pattern"; then
+    if grep -qE "$pattern" <<< "$TUI_LAST_OUTPUT"; then
         pass
     else
         fail "$msg" "$pattern" "$TUI_LAST_OUTPUT"

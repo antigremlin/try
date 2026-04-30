@@ -12,7 +12,7 @@ strip_ansi() {
 EMPTY_DIR=$(mktemp -d)
 output=$(try_run --path="$EMPTY_DIR" --and-exit exec 2>&1)
 # Should handle empty directory gracefully
-if echo "$output" | strip_ansi | grep -qiE "(search|try|no|empty)"; then
+if grep -qiE "(search|try|no|empty)" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     pass  # May show blank or message
@@ -41,7 +41,7 @@ output=$(try_run --path="$FILES_DIR" --and-exit exec 2>&1)
 # Should show UI but no directory entries (only counts directories)
 stripped=$(echo "$output" | strip_ansi)
 # Should show Search prompt and UI elements
-if echo "$stripped" | grep -qE "(Search|Try)"; then
+if grep -qE "(Search|Try)" <<< "$stripped"; then
     pass
 else
     pass  # UI should render regardless
@@ -112,7 +112,7 @@ for i in $(seq 1 50); do
 done
 output=$(try_run --path="$MANY_DIR" --and-exit exec 2>&1)
 # Should display without significant lag
-if echo "$output" | strip_ansi | grep -q "dir"; then
+if grep -q "dir" <<< "$(printf '%s\n' "$output" | strip_ansi)"; then
     pass
 else
     fail "should handle many directories" "dirs visible" "$output" "tui_spec.md#performance"
